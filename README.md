@@ -44,26 +44,53 @@ Implemented in this MVP:
 - `DELETE /api/users/{userId}`
 - `GET /api/admin/metrics`
 
-## Run locally
+## Run locally without Docker
+1. Copy `.env.example` to `.env` if you want to edit values.
+2. Create a Python virtualenv and install API deps:
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r apps/api/requirements.txt
+   ```
+3. Install JS deps:
+   ```bash
+   npm install
+   ```
+4. Start the API:
+   ```bash
+   source .venv/bin/activate
+   cd apps/api && uvicorn app.main:app --reload --port 8000
+   ```
+5. In a second terminal, start the web app:
+   ```bash
+   npm run dev:web
+   ```
+6. Open:
+   - Web: http://localhost:3000
+   - API docs: http://localhost:8000/docs
+7. Verify WhatsApp webhook locally:
+   ```bash
+   curl "http://localhost:8000/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=nixie-verify-token&hub.challenge=challenge-ok"
+   ```
+8. Seed local data if needed:
+   ```bash
+   source .venv/bin/activate
+   cd apps/api && python -m app.seed
+   ```
+9. Trigger recommendations:
+   ```bash
+   curl -X POST http://localhost:8000/api/recommendations/run
+   ```
+
+## Run with Docker
 1. Copy `.env.example` to `.env` if you want to edit values.
 2. Start services:
    ```bash
    docker compose up --build
    ```
-3. Open:
-   - Web: http://localhost:3000
-   - API docs: http://localhost:8000/docs
-4. Verify WhatsApp webhook locally if credentials are configured:
-   ```bash
-   curl "http://localhost:8000/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=nixie-verify-token&hub.challenge=challenge-ok"
-   ```
-5. Seed the API container if needed:
+3. Seed the API container if needed:
    ```bash
    docker compose exec api python -m app.seed
-   ```
-6. Trigger recommendations:
-   ```bash
-   curl -X POST http://localhost:8000/api/recommendations/run
    ```
 
 ## Example recommendation message
