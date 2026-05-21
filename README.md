@@ -53,11 +53,15 @@ Implemented in this MVP:
 3. Open:
    - Web: http://localhost:3000
    - API docs: http://localhost:8000/docs
-4. Seed the API container if needed:
+4. Verify WhatsApp webhook locally if credentials are configured:
+   ```bash
+   curl "http://localhost:8000/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=nixie-verify-token&hub.challenge=challenge-ok"
+   ```
+5. Seed the API container if needed:
    ```bash
    docker compose exec api python -m app.seed
    ```
-5. Trigger recommendations:
+6. Trigger recommendations:
    ```bash
    curl -X POST http://localhost:8000/api/recommendations/run
    ```
@@ -101,5 +105,5 @@ Production connectors should add:
 - persist pgvector embeddings through SQLAlchemy or Prisma client layer
 - add Redis job workers for scheduled crawls and digests
 - add admin auth and row-level moderation actions
-- connect real WhatsApp Cloud API send and verify flows
+- connect real WhatsApp Cloud API templates and delivery receipts
 - add analytics dashboard and click tracking

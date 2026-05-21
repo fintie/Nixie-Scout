@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from uuid import uuid4
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -295,6 +295,18 @@ def get_recommendations(user_id: str, db: Session = Depends(get_db)):
         )
         for recommendation, event in rows
     ]
+
+
+@app.get('/api/whatsapp/webhook')
+async def whatsapp_webhook_verify(
+    hub_mode: str = Query(alias='hub.mode'),
+    hub_verify_token: str = Query(alias='hub.verify_token'),
+    hub_challenge: str = Query(alias='hub.challenge'),
+):
+    challenge = whatsapp_service.verify_webhook(hub_mode, hub_verify_token, hub_challenge)
+    if challenge is None:
+        raise HTTPException(status_code=403, detail='Webhook verification failed')
+    return Response(content=challenge, media_type='text/plain')
 
 
 @app.post('/api/whatsapp/webhook')
