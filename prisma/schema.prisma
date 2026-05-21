@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [vector]
+}
+
+enum UserStatus {
+  ACTIVE
+  PAUSED
+  UNSUBSCRIBED
+  DELETED
+}
+
+enum NotificationFrequency {
+  DAILY
+  WEEKLY
+}
+
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+}
+
+model User {
+  id                     String                 @id @default(cuid())
+  phoneNumber            String                 @unique @map("phone_number")
+  whatsappOptIn          Boolean                @default(false) @map("whatsapp_opt_in")
+  city                   String
+  radiusKm               Int                    @default(25) @map("radius_km")
+  rawInterestText        String                 @map("raw_interest_text")
+  interestsJson          Json                   @map("interests_json")
+  interestEmbedding      Unsupported("vector")? @map("interest_embedding")
+  notificationFrequency  NotificationFrequency  @default(DAILY) @map("notification_frequency")
+  status                 UserStatus             @default(ACTIVE)
+  createdAt              DateTime               @default(now()) @map("created_at")
+  updatedAt              DateTime               @updatedAt @map("updated_at")
+  messages               MessageLog[]
+  recommendations        Recommendation[]
+
+  @@map("users")
+}
+
+model Event {
+  id              String                  @id @default(cuid())
+  source          String
+  sourceEventId   String                  @map("source_event_id")
+  title           String
+  description     String
+  startTime       DateTime                @map("start_time")
+  endTime         DateTime?               @map("end_time")
+  timezone        String
+  venueName       String?                 @map("venue_name")
+  address         String?
+  city            String
+  state           String?
+  country         String                  @default("Australia")
+  latitude        Float?
+  longitude       Float?
+  categoryJson    Json                    @map("category_json")
+  audienceJson    Json                    @map("audience_json")
+  priceMin        Float?                  @map("price_min")
+  priceMax        Float?                  @map("price_max")
+  url             String
+  imageUrl        String?                 @map("image_url")
+  organizer       String?
+  rawPayload      Json                    @map("raw_payload")
+  contentHash     String                  @unique @map("content_hash")
+  embedding       Unsupported("vector")? 
+  qualityScore    Float                   @default(0) @map("quality_score")
+  createdAt       DateTime                @default(now()) @map("created_at")
+  updatedAt       DateTime                @updatedAt @map("updated_at")
+  recommendations Recommendation[]
+
+  @@unique([source, sourceEventId])
+  @@index([city, startTime])
+  @@map("events")
+}
+
+model Recommendation {
+  id                 String    @id @default(cuid())
+  userId             String    @map("user_id")
+  eventId            String    @map("event_id")
+  score              Float
+  reason             String
+  status             String    @default("recommended")
+  recommendationDate DateTime  @default(now()) @map("recommendation_date")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+  user               User      @relation(fields: [userId], references: [id])
+  event              Event     @relation(fields: [eventId], references: [id])
+
+  @@unique([userId, eventId])
+  @@index([userId, score])
+  @@map("recommendations")
+}
+
+model MessageLog {
+  id         String           @id @default(cuid())
+  userId     String?          @map("user_id")
+  direction  MessageDirection
+  content    String
+  payload    Json
+  status     String           @default("queued")
+  createdAt  DateTime         @default(now()) @map("created_at")
+  user       User?            @relation(fields: [userId], references: [id])
+
+  @@map("message_logs")
+}
+
+model SourceHealth {
+  id             String   @id @default(cuid())
+  source         String   @unique
+  lastRunAt      DateTime? @map("last_run_at")
+  lastStatus     String   @default("idle") @map("last_status")
+  lastError      String?  @map("last_error")
+  rateLimitState Json     @default("{}") @map("rate_limit_state")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("source_health")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actor      String
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  details    Json
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("audit_logs")
+}
