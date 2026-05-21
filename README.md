@@ -93,6 +93,20 @@ Implemented in this MVP:
    docker compose exec api python -m app.seed
    ```
 
+## GitHub Pages
+The repo can publish the marketing frontend as a static GitHub Pages site.
+
+Important limitation:
+- GitHub Pages only hosts the static frontend.
+- Signup and WhatsApp onboarding remain demo-only there until the FastAPI backend is deployed somewhere public.
+
+To build the static export locally:
+```bash
+GITHUB_PAGES=true NEXT_PUBLIC_GITHUB_PAGES=true npm --workspace apps/web run build
+```
+The exported static site will be written to:
+- `apps/web/out`
+
 ## Example recommendation message
 ```text
 🦊 Nixie found 3 events for you this week:

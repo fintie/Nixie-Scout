@@ -3,6 +3,7 @@
 import { useState } from 'react'
 
 const cities = ['Sydney', 'Melbourne', 'Brisbane', 'Perth', 'Adelaide', 'Canberra']
+const isGithubPages = process.env.NEXT_PUBLIC_GITHUB_PAGES === 'true'
 
 export function SignupForm() {
   const [status, setStatus] = useState<string | null>(null)
@@ -13,6 +14,12 @@ export function SignupForm() {
     setStatus(null)
 
     const payload = Object.fromEntries(formData.entries())
+
+    if (isGithubPages) {
+      setStatus('This GitHub Pages demo is static. Connect the API deployment to enable live signup and WhatsApp onboarding.')
+      setLoading(false)
+      return
+    }
 
     try {
       const response = await fetch('/api/signup', {
@@ -63,6 +70,7 @@ export function SignupForm() {
       <button disabled={loading} className="w-full rounded-2xl bg-orange px-5 py-3 font-semibold text-white hover:bg-orange/90 disabled:opacity-60">
         {loading ? 'Scouting…' : 'Let Nixie Scout for Me'}
       </button>
+      {isGithubPages ? <p className="text-sm text-navy/60">Static demo mode on GitHub Pages. Live signup needs the API deployed separately.</p> : null}
       {status ? <p className="text-sm text-eucalyptus">{status}</p> : null}
     </form>
   )
